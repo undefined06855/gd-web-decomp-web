@@ -239,14 +239,14 @@ main {
         background-color: var(--input-background-color);
 
         padding: 3px 10px;
-    }
 
-    > div:hover {
-        filter: var(--hover);
-    }
+        &:hover {
+            filter: var(--hover);
+        }
 
-    > div:focus {
-        filter: var(--focus);
+        &:focus {
+            filter: var(--focus);
+        }
     }
 }
 
