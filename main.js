@@ -43,7 +43,9 @@ let server = Bun.serve({
 
             let html = await Bun.file("public/index.html").text();
             let inlinePseudocode = "";
-            let data = Bun.file(`${outputDir}/${req.params.version}/${req.params.binary}/data/${req.params.function}.json`);
+            let data = Bun.file(
+                `${outputDir}/${req.params.version}/${req.params.binary}/data/${req.params.function}.json`,
+            );
             let jsonData = null;
             if (await data.exists()) {
                 jsonData = await data.json();
@@ -77,6 +79,19 @@ let server = Bun.serve({
                                     </div>
                                 `.trim(),
                                 { html: true },
+                            );
+                        },
+                    })
+                    .on("meta", {
+                        element: meta => {
+                            if (meta.getAttribute("property") != "og:description") return;
+
+                            meta.setAttribute(
+                                "content",
+                                `
+                                    View the decompiled source of ${jsonData.name} from ${req.params.binary} at ${req.params.version}!
+                                    0x${jsonData.start.toString(16)} to 0x${jsonData.end.toString(16)} (${jsonData.end - jsonData.start} bytes)
+                                `.split("\n").map(line => line.trim()).join("\n"),
                             );
                         },
                     })
