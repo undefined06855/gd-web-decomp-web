@@ -1,5 +1,4 @@
 import * as fs from "fs/promises";
-import * as jsc from "bun:jsc";
 
 const outputDir = process.env["GD_WEB_DECOMP_OUTPUT_DIR"];
 
@@ -53,56 +52,57 @@ let server = Bun.serve({
                 inlinePseudocode = jsonData.pseudocode;
             }
 
-            return new HTMLRewriter()
-                .on("body", {
-                    element: body => {
-                        body.prepend(
-                            `
-                                <script>
-                                    window.presetData = {
-                                        version: ${JSON.stringify(req.params.version)},
-                                        binary: ${JSON.stringify(req.params.binary)},
-                                        function: ${JSON.stringify(req.params.function)}
-                                    };
-
-                                    // improve load times on direct links by not fetching the json file, since we have it here
-                                    window.firstLoadJsonData = ${JSON.stringify(jsonData)};
-                                </script>
-
-                                <div style="
-                                    position: absolute;
-                                    top: -10vh;
-                                    left: -10vw;
-                                    font-size: 2px;
-                                ">
-                                    ${inlinePseudocode}
-                                </div>
-                            `.trim(),
-                            { html: true },
-                        );
-                    },
-                })
-                .on("meta", {
-                    element: async meta => {
-                        if (meta.getAttribute("property") == "og:description") {
-                            meta.setAttribute(
-                                "content",
+            return new Response(
+                new HTMLRewriter()
+                    .on("body", {
+                        element: body => {
+                            body.prepend(
                                 `
-                                    View the decompiled source of ${jsonData.name} from ${req.params.binary} at ${req.params.version}!
-                                    0x${jsonData.start.toString(16)} to 0x${jsonData.end.toString(16)} (${jsonData.end - jsonData.start} bytes)
-                                `.split("\n").map(line => line.trim()).join("\n"),
-                            );
-                        }
+                                    <script>
+                                        window.presetData = {
+                                            version: ${JSON.stringify(req.params.version)},
+                                            binary: ${JSON.stringify(req.params.binary)},
+                                            function: ${JSON.stringify(req.params.function)}
+                                        };
 
-                        if (meta.getAttribute("property") == "og:image") {
-                            jsc.setRandomSeed(jsonData.start);
-                            meta.setAttribute("content", `data:image/png;base64,${await new Bun.Image("public/assets/favicon.png").rotate(Math.random() * 4).toBase64()}`);
-                        }
-                    },
-                })
-                .transform(new Response(html, {
+                                        // improve load times on direct links by not fetching the json file, since we have it here
+                                        window.firstLoadJsonData = ${JSON.stringify(jsonData)};
+                                    </script>
+
+                                    <div style="
+                                        position: absolute;
+                                        top: -10vh;
+                                        left: -10vw;
+                                        font-size: 2px;
+                                    ">
+                                        ${inlinePseudocode}
+                                    </div>
+                                `.trim(),
+                                { html: true },
+                            );
+                        },
+                    })
+                    .on("meta", {
+                        element: meta => {
+                            if (meta.getAttribute("property") == "og:description") {
+                                meta.setAttribute(
+                                    "content",
+                                    `
+                                        View the decompiled source of ${jsonData.name} from ${req.params.binary} at ${req.params.version}!
+                                        0x${jsonData.start.toString(16)} to 0x${jsonData.end.toString(16)} (${jsonData.end - jsonData.start} bytes)
+                                    `
+                                        .split("\n")
+                                        .map(line => line.trim())
+                                        .join("\n"),
+                                );
+                            }
+                        },
+                    })
+                    .transform(html),
+                {
                     headers: { "Content-Type": "text/html" },
-                }));
+                },
+            );
         },
 
         "/:version/:binary/data.json": async req => {
