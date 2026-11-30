@@ -96,7 +96,7 @@ let server = Bun.serve({
 
                         if (meta.getAttribute("property") == "og:image") {
                             jsc.setRandomSeed(jsonData.start);
-                            meta.setAttribute("content", await new Bun.Image("public/assets/favicon.png").rotate(Math.random() * 4).toBase64());
+                            meta.setAttribute("content", `data:image/png;base64,${await new Bun.Image("public/assets/favicon.png").rotate(Math.random() * 4).toBase64()}`);
                         }
                     },
                 })
