@@ -89,8 +89,8 @@ let server = Bun.serve({
                             meta.setAttribute(
                                 "content",
                                 `
-                                    View the decompiled source of \`${jsonData.name}\` from ${req.params.binary} at ${req.params.version}!
-                                    \`0x${jsonData.start.toString(16)}\` to \`0x${jsonData.end.toString(16)}\` (${jsonData.end - jsonData.start} bytes)
+                                    View the decompiled source of ${jsonData.name} from ${req.params.binary} at ${req.params.version}!
+                                    0x${jsonData.start.toString(16)} to 0x${jsonData.end.toString(16)} (${jsonData.end - jsonData.start} bytes)
                                 `.split("\n").map(line => line.trim()).join("\n"),
                             );
                         },
